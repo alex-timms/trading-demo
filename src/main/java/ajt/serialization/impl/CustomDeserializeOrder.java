@@ -10,6 +10,7 @@ import org.agrona.DirectBuffer;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 
+@Deprecated
 public class CustomDeserializeOrder implements Deserializer<Order> {
 
     private static final int INSTRUMENT_ID = 1;

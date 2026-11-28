@@ -1,11 +1,10 @@
 package ajt.serialization;
 
-import ajt.common.exceptions.IncompleteOrderDefinitionException;
 import ajt.common.enums.Side;
+import ajt.common.exceptions.IncompleteOrderDefinitionException;
 import ajt.order.Order;
-import ajt.serialization.impl.CustomDeserializeOrder;
+import ajt.serialization.impl.DeserializeOrder;
 import org.agrona.concurrent.UnsafeBuffer;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.nio.ByteBuffer;
@@ -19,7 +18,7 @@ public class DeserializeOrderTest {
     private UnsafeBuffer aeronBuffer;
     private static final int OFFSET = 64;
 
-    Deserializer<Order> deserializer = new CustomDeserializeOrder();
+    Deserializer<Order> deserializer = new DeserializeOrder();
 
 
     private UnsafeBuffer prepPayload(byte[] payload) {
