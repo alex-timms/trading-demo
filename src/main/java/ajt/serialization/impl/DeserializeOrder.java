@@ -11,7 +11,6 @@ import org.agrona.concurrent.UnsafeBuffer;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 
-@Deprecated
 public class DeserializeOrder implements Deserializer<Order> {
     private DirectBuffer buffer;
     private int pos;

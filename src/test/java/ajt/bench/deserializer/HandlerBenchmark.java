@@ -1,7 +1,9 @@
 package ajt.bench.deserializer;
 
 import ajt.order.Order;
+import ajt.serialization.Deserializer;
 import ajt.serialization.impl.CustomDeserializeOrder;
+import ajt.serialization.impl.DeserializeOrder;
 import org.agrona.concurrent.UnsafeBuffer;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
@@ -34,7 +36,8 @@ import java.util.concurrent.TimeUnit;
 @State(Scope.Thread)
 public class HandlerBenchmark {
 
-    private final CustomDeserializeOrder fix = new CustomDeserializeOrder();
+    private final Deserializer<Order> initialDeserializer = new CustomDeserializeOrder();
+    private final Deserializer<Order> optimizedDeserializer = new DeserializeOrder();
     private UnsafeBuffer aeronBuffer;
 
     private static final byte[] FIX_ORDER =
@@ -48,19 +51,16 @@ public class HandlerBenchmark {
         aeronBuffer.putBytes(OFFSET, FIX_ORDER);
     }
 
+    /** Today's full per-message path: copy & wrap to ByteBuffer, decode with boxing. */
     @Benchmark
-    public ByteBuffer allocateByteBuffer() {
-        byte[] payload = new byte[FIX_ORDER.length];
-        aeronBuffer.getBytes(OFFSET, payload);
-        return ByteBuffer.wrap(payload);
+    public Order deserializer_baseline() {
+        return initialDeserializer.deserialize(aeronBuffer, OFFSET, FIX_ORDER.length);
     }
 
-    /** Today's full per-message path: copy, wrap, decode. */
+    /** Today's full per-message path: parse and decode without allocation or copy. */
     @Benchmark
-    public Order copyWrapAndDecode() {
-        byte[] payload = new byte[FIX_ORDER.length];
-        aeronBuffer.getBytes(OFFSET, payload);
-        return fix.deserialize(aeronBuffer, OFFSET, FIX_ORDER.length);
+    public Order deserializer_optimized() {
+        return optimizedDeserializer.deserialize(aeronBuffer, OFFSET, FIX_ORDER.length);
     }
 
 }
