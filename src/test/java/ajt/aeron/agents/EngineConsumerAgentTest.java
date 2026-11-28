@@ -47,14 +47,6 @@ class EngineConsumerAgentTest {
 
         assertThat(fragments).isEqualTo(1);
 
-        org.mockito.ArgumentCaptor<DirectBuffer> dBCaptor = org.mockito.ArgumentCaptor.forClass(DirectBuffer.class);
-        org.mockito.ArgumentCaptor<Integer> intCaptor = org.mockito.ArgumentCaptor.forClass(Integer.class);
-
-        verify(engine).onNewOrder(dBCaptor.capture(), intCaptor.capture(), eq(41));
-
-        DirectBuffer forwarded = dBCaptor.getValue();
-        byte[] actual = new byte[forwarded.capacity()];
-//        forwarded.get(actual);
-//        assertThat(actual).isEqualTo(payload);
+        verify(engine).onNewOrder(any(DirectBuffer.class), eq(0), eq(payload.length));
     }
 }
