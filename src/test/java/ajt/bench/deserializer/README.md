@@ -1,6 +1,6 @@
 ## Deserialisation benchmarks
 
-`HandlerBenchmark` measures the full per-message path from Aeron's buffer to an `Order`. Both variants read the
+`DeserializerBenchmark` measures the full per-message path from Aeron's buffer to an `Order`. Both variants read the
 same FIX order from an off-heap `UnsafeBuffer` at a non-zero offset (as Aeron delivers fragments) and run back to back
 in the same session, so the comparison isn't affected by machine state.
 

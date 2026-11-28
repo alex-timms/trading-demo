@@ -34,7 +34,7 @@ import java.util.concurrent.TimeUnit;
         "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
         "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED"})
 @State(Scope.Thread)
-public class HandlerBenchmark {
+public class DeserializerBenchmark {
 
     private final Deserializer<Order> initialDeserializer = new CustomDeserializeOrder();
     private final Deserializer<Order> optimizedDeserializer = new DeserializeOrder();
