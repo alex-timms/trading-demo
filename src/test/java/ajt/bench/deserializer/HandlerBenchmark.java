@@ -1,7 +1,7 @@
 package ajt.bench.deserializer;
 
 import ajt.order.Order;
-import ajt.serialization.impl.DeserializeOrder;
+import ajt.serialization.impl.CustomDeserializeOrder;
 import org.agrona.concurrent.UnsafeBuffer;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
@@ -34,7 +34,7 @@ import java.util.concurrent.TimeUnit;
 @State(Scope.Thread)
 public class HandlerBenchmark {
 
-    private final DeserializeOrder fix = new DeserializeOrder();
+    private final CustomDeserializeOrder fix = new CustomDeserializeOrder();
     private UnsafeBuffer aeronBuffer;
 
     private static final byte[] FIX_ORDER =
@@ -60,7 +60,7 @@ public class HandlerBenchmark {
     public Order copyWrapAndDecode() {
         byte[] payload = new byte[FIX_ORDER.length];
         aeronBuffer.getBytes(OFFSET, payload);
-        return fix.deserialize(ByteBuffer.wrap(payload));
+        return fix.deserialize(aeronBuffer, OFFSET, FIX_ORDER.length);
     }
 
 }

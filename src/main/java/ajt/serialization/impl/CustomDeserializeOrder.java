@@ -5,20 +5,28 @@ import ajt.common.enums.Side;
 import ajt.common.exceptions.IncompleteOrderDefinitionException;
 import ajt.order.Order;
 import ajt.serialization.Deserializer;
+import org.agrona.DirectBuffer;
 
 import java.nio.ByteBuffer;
 import java.util.Optional;
 
-public class DeserializeOrder implements Deserializer<Order> {
+public class CustomDeserializeOrder implements Deserializer<Order> {
 
     private static final int INSTRUMENT_ID = 1;
 
     @Override
-    public Order deserialize(ByteBuffer b) {
-        return Optional.ofNullable(b)
+    public Order deserialize(DirectBuffer db, int offset, int length) {
+        return Optional.ofNullable(db)
+                .map(dB -> parseAndBuildOrder(dB, offset, length))
                 .map(ByteBuffer::asReadOnlyBuffer)
                 .map(this::parseAndBuildOrder)
                 .orElseThrow(() -> new IllegalArgumentException("Order payload cannot be null"));
+    }
+
+    private ByteBuffer parseAndBuildOrder(DirectBuffer db, int offset, int length) {
+        byte[] payload = new byte[length];
+        db.getBytes(offset, payload);
+        return ByteBuffer.wrap(payload);
     }
 
     private Order parseAndBuildOrder(ByteBuffer buffer) {
