@@ -2,8 +2,8 @@ package ajt.serialization;
 
 import ajt.common.enums.Side;
 import ajt.order.Order;
-import ajt.serialization.impl.CustomDeserializeOrder;
-import ajt.serialization.impl.SerializeOrder;
+import ajt.serialization.impl.initial.CustomDeserializeOrder;
+import ajt.serialization.impl.initial.SerializeOrder;
 import org.agrona.concurrent.UnsafeBuffer;
 import org.junit.jupiter.api.Test;
 

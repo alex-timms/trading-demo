@@ -2,8 +2,9 @@ package ajt.bench.deserializer;
 
 import ajt.order.Order;
 import ajt.serialization.Deserializer;
-import ajt.serialization.impl.CustomDeserializeOrder;
-import ajt.serialization.impl.DeserializeOrder;
+import ajt.serialization.impl.initial.CustomDeserializeOrder;
+import ajt.serialization.impl.refined.DeserializeOrder;
+import ajt.serialization.impl.sbe.SBEOrderDeserializer;
 import org.agrona.concurrent.UnsafeBuffer;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
@@ -38,6 +39,7 @@ public class DeserializerBenchmark {
 
     private final Deserializer<Order> initialDeserializer = new CustomDeserializeOrder();
     private final Deserializer<Order> optimizedDeserializer = new DeserializeOrder();
+    private final Deserializer<Order> sbeDeserializer = new SBEOrderDeserializer();
     private UnsafeBuffer aeronBuffer;
 
     private static final byte[] FIX_ORDER =
@@ -61,6 +63,12 @@ public class DeserializerBenchmark {
     @Benchmark
     public Order deserializer_optimized() {
         return optimizedDeserializer.deserialize(aeronBuffer, OFFSET, FIX_ORDER.length);
+    }
+
+    /** Today's full per-message path: parse and decode without allocation or copy. */
+    @Benchmark
+    public Order deserializer_sbe() {
+        return sbeDeserializer.deserialize(aeronBuffer, OFFSET, FIX_ORDER.length);
     }
 
 }

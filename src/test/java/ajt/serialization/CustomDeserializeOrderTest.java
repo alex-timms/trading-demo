@@ -3,7 +3,7 @@ package ajt.serialization;
 import ajt.common.exceptions.IncompleteOrderDefinitionException;
 import ajt.common.enums.Side;
 import ajt.order.Order;
-import ajt.serialization.impl.CustomDeserializeOrder;
+import ajt.serialization.impl.initial.CustomDeserializeOrder;
 import org.agrona.concurrent.UnsafeBuffer;
 import org.junit.jupiter.api.Test;
 

@@ -7,7 +7,7 @@ import ajt.matcher.Matcher;
 import ajt.matcher.impl.PriceTimeMatcher;
 import ajt.order.Order;
 import ajt.serialization.Deserializer;
-import ajt.serialization.impl.CustomDeserializeOrder;
+import ajt.serialization.impl.initial.CustomDeserializeOrder;
 import ajt.validation.Validator;
 import ajt.validation.impl.CompositeValidator;
 import ajt.validation.impl.DuplicateOrderIdValidator;

@@ -1,4 +1,4 @@
-package ajt.serialization.impl;
+package ajt.serialization.impl.initial;
 
 import ajt.common.constants.FIX;
 import ajt.common.enums.Side;

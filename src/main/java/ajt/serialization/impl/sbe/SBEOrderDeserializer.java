@@ -1,4 +1,4 @@
-package ajt.serialization.impl;
+package ajt.serialization.impl.sbe;
 
 import ajt.common.enums.Side;
 import ajt.order.Order;

@@ -1,4 +1,4 @@
-package ajt.serialization.impl;
+package ajt.serialization.impl.initial;
 
 import ajt.common.constants.FIX;
 import ajt.common.enums.Side;
@@ -6,55 +6,58 @@ import ajt.common.exceptions.IncompleteOrderDefinitionException;
 import ajt.order.Order;
 import ajt.serialization.Deserializer;
 import org.agrona.DirectBuffer;
-import org.agrona.concurrent.UnsafeBuffer;
 
 import java.nio.ByteBuffer;
 import java.util.Optional;
 
-public class DeserializeOrder implements Deserializer<Order> {
-    private DirectBuffer buffer;
-    private int pos;
-    private int end;
+@Deprecated
+public class CustomDeserializeOrder implements Deserializer<Order> {
+
     private static final int INSTRUMENT_ID = 1;
 
     @Override
     public Order deserialize(DirectBuffer db, int offset, int length) {
-        if (db == null) throw new IllegalArgumentException("Order payload cannot be null");
-        this.buffer = db;
-        this.pos = offset;
-        this.end = offset + length;
+        return Optional.ofNullable(db)
+                .map(dB -> parseAndBuildOrder(dB, offset, length))
+                .map(ByteBuffer::asReadOnlyBuffer)
+                .map(this::parseAndBuildOrder)
+                .orElseThrow(() -> new IllegalArgumentException("Order payload cannot be null"));
+    }
 
-        long orderId = 0, qty = 0, price = 0;
+    private ByteBuffer parseAndBuildOrder(DirectBuffer db, int offset, int length) {
+        byte[] payload = new byte[length];
+        db.getBytes(offset, payload);
+        return ByteBuffer.wrap(payload);
+    }
+
+    private Order parseAndBuildOrder(ByteBuffer buffer) {
+        Long orderId = null;
+        Long qty = null;
+        Long price = null;
         Side side = null;
-        boolean hasOrderId = false, hasQty = false, hasPrice = false;
 
-        int tag;
-        while ((tag = readTag()) != -1) {
+        while (buffer.hasRemaining()) {
+            int tag = readTag(buffer);
+            if (tag == -1) {
+                break;
+            }
+
             switch (tag) {
-                case FIX.TAGS.ORDER_ID_TAG -> {
-                    orderId = readLongValue(FIX.TAGS.ORDER_ID_TAG);
-                    hasOrderId = true;
-                }
-                case FIX.TAGS.QUANTITY_TAG -> {
-                    qty = readLongValue(FIX.TAGS.QUANTITY_TAG);
-                    hasQty = true;
-                }
-                case FIX.TAGS.PRICE_TAG -> {
-                    price = readScaledPrice();
-                    hasPrice = true;
-                }
-                case FIX.TAGS.SIDE_TAG -> side = readSideValue();
-                default -> skipValue();
+                case FIX.TAGS.ORDER_ID_TAG -> orderId = readLongValue(buffer, FIX.TAGS.ORDER_ID_TAG);
+                case FIX.TAGS.QUANTITY_TAG -> qty = readLongValue(buffer, FIX.TAGS.QUANTITY_TAG);
+                case FIX.TAGS.PRICE_TAG -> price = readScaledPrice(buffer);
+                case FIX.TAGS.SIDE_TAG -> side = readSideValue(buffer);
+                default -> skipValue(buffer);
             }
         }
 
-        validateOrder(hasOrderId, hasQty, hasPrice, side);
+        validateOrder(orderId, qty, price, side);
         return new Order(orderId, INSTRUMENT_ID, side, price, qty);
     }
 
-    private int readTag() {
-        while (hasRemaining()) {
-            int first = next();
+    private int readTag(ByteBuffer buffer) {
+        while (buffer.hasRemaining()) {
+            int first = buffer.get();
             if (first == FIX.SYMBOLS.SEPARATOR) {
                 continue;
             }
@@ -63,9 +66,8 @@ public class DeserializeOrder implements Deserializer<Order> {
             }
 
             int tag = first - '0';
-            while (hasRemaining()) {
-                int next = buffer.getByte(pos);
-                pos++;
+            while (buffer.hasRemaining()) {
+                int next = buffer.get();
                 if (next == FIX.SYMBOLS.EQUAL) {
                     return tag;
                 }
@@ -80,12 +82,12 @@ public class DeserializeOrder implements Deserializer<Order> {
         return -1;
     }
 
-    private long readLongValue(int tag) {
+    private long readLongValue(ByteBuffer buffer, int tag) {
         long value = 0L;
         boolean hasDigit = false;
 
-        while (hasRemaining()) {
-            int c = next();
+        while (buffer.hasRemaining()) {
+            int c = buffer.get();
             if (c == FIX.SYMBOLS.SEPARATOR) {
                 break;
             }
@@ -101,15 +103,15 @@ public class DeserializeOrder implements Deserializer<Order> {
         return value;
     }
 
-    private long readScaledPrice() {
+    private long readScaledPrice(ByteBuffer buffer) {
         long whole = 0L;
         long fractional = 0L;
         int fractionalDigits = 0;
         boolean seenDot = false;
         boolean hasDigit = false;
 
-        while (hasRemaining()) {
-            int c = next();
+        while (buffer.hasRemaining()) {
+            int c = buffer.get();
             if (c == FIX.SYMBOLS.SEPARATOR) {
                 break;
             }
@@ -147,34 +149,33 @@ public class DeserializeOrder implements Deserializer<Order> {
         return (whole * 10_000L) + fractional;
     }
 
-    private Side readSideValue() {
-        if (pos > end) {
+    private Side readSideValue(ByteBuffer buffer) {
+        if (!buffer.hasRemaining()) {
             throw new IllegalArgumentException("Missing required side tag: " + FIX.TAGS.SIDE_TAG);
         }
-        int sideRaw = buffer.getByte(pos);
-        pos++;
+        int sideRaw = buffer.get();
         Side side = switch (sideRaw) {
             case '1' -> Side.BUY;
             case '2' -> Side.SELL;
             default -> throw new IllegalArgumentException("Unsupported side value: " + (char) sideRaw);
         };
-        if (hasRemaining()) {
-            int c = next();
-            if (c != FIX.SYMBOLS.SEPARATOR) {
+        if (buffer.hasRemaining()) {
+            int next = buffer.get();
+            if (next != FIX.SYMBOLS.SEPARATOR) {
                 throw new IllegalArgumentException("Invalid side value for tag " + FIX.TAGS.SIDE_TAG);
             }
         }
         return side;
     }
 
-    private void validateOrder(boolean orderId, boolean qty, boolean price, Side side) {
-        if (!orderId) {
+    private void validateOrder(Long orderId, Long qty, Long price, Side side) {
+        if (orderId == null) {
             throw new IncompleteOrderDefinitionException("Missing required tag: " + FIX.TAGS.ORDER_ID_TAG);
         }
-        if (!qty) {
+        if (qty == null) {
             throw new IncompleteOrderDefinitionException("Missing required tag: " + FIX.TAGS.QUANTITY_TAG);
         }
-        if (!price) {
+        if (price == null) {
             throw new IncompleteOrderDefinitionException("Missing required tag: " + FIX.TAGS.PRICE_TAG);
         }
         if (side == null) {
@@ -182,17 +183,14 @@ public class DeserializeOrder implements Deserializer<Order> {
         }
     }
 
-    private void skipValue() {
-        while (hasRemaining()) {
-            int c = next();
+    private void skipValue(ByteBuffer buffer) {
+        while (buffer.hasRemaining()) {
+            int c = buffer.get();
             if (c == FIX.SYMBOLS.SEPARATOR) {
                 return;
             }
         }
     }
-
-    private boolean hasRemaining() { return pos < end; }
-    private int next()             { return buffer.getByte(pos++); }
 
     private boolean isDigit(int c) {
         return c >= '0' && c <= '9';
