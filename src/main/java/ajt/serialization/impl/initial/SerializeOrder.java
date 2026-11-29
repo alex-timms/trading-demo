@@ -1,4 +1,4 @@
-package ajt.serialization.impl;
+package ajt.serialization.impl.initial;
 
 import ajt.common.constants.FIX;
 import ajt.common.enums.Side;
@@ -8,6 +8,11 @@ import ajt.serialization.Serializer;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 
+/*
+Replaced by SBEOrderSerializer. Kept for benchmarking tests for performance analysis.
+Would be removed in production system.
+ */
+@Deprecated
 public class SerializeOrder implements Serializer<Order> {
     private static final String FIX_VERSION = "FIX.4.4";
 

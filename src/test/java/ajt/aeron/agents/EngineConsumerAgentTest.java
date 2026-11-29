@@ -4,6 +4,7 @@ import ajt.engine.Engine;
 import io.aeron.Aeron;
 import io.aeron.Subscription;
 import io.aeron.logbuffer.FragmentHandler;
+import org.agrona.DirectBuffer;
 import org.agrona.concurrent.UnsafeBuffer;
 import org.junit.jupiter.api.Test;
 
@@ -46,12 +47,6 @@ class EngineConsumerAgentTest {
 
         assertThat(fragments).isEqualTo(1);
 
-        org.mockito.ArgumentCaptor<ByteBuffer> captor = org.mockito.ArgumentCaptor.forClass(ByteBuffer.class);
-        verify(engine).onNewOrder(captor.capture());
-
-        ByteBuffer forwarded = captor.getValue();
-        byte[] actual = new byte[forwarded.remaining()];
-        forwarded.get(actual);
-        assertThat(actual).isEqualTo(payload);
+        verify(engine).onNewOrder(any(DirectBuffer.class), eq(0), eq(payload.length));
     }
 }

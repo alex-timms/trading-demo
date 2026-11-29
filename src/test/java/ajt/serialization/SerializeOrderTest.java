@@ -2,10 +2,12 @@ package ajt.serialization;
 
 import ajt.common.enums.Side;
 import ajt.order.Order;
-import ajt.serialization.impl.DeserializeOrder;
-import ajt.serialization.impl.SerializeOrder;
+import ajt.serialization.impl.initial.CustomDeserializeOrder;
+import ajt.serialization.impl.initial.SerializeOrder;
+import org.agrona.concurrent.UnsafeBuffer;
 import org.junit.jupiter.api.Test;
 
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
@@ -13,7 +15,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 public class SerializeOrderTest {
 
     Serializer<Order> serializer = new SerializeOrder();
-    Deserializer<Order> deserializer = new DeserializeOrder();
+    Deserializer<Order> deserializer = new CustomDeserializeOrder();
 
     @Test
     void testSerialization() {
@@ -49,7 +51,9 @@ public class SerializeOrderTest {
 
         // when
         var result = serializer.serialize(input);
-        Order parsed = deserializer.deserialize(result);
+        UnsafeBuffer aeronBuffer = new UnsafeBuffer(ByteBuffer.allocateDirect(256));
+        aeronBuffer.putBytes(64, result.array());
+        Order parsed = deserializer.deserialize(aeronBuffer, 64, result.array().length);
 
         // then
         assertThat(parsed.orderId).isEqualTo(input.orderId);

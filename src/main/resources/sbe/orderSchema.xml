@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<sbe:messageSchema xmlns:sbe="http://fixprotocol.io/2016/sbe"
+                   package="ajt.sbe"
+                   id="1"
+                   version="0"
+                   semanticVersion="0.1"
+                   description="trading-demo order entry and execution reports"
+                   byteOrder="littleEndian">
+    <types>
+        <composite name="messageHeader" description="Message identifiers and length of message root">
+            <type name="blockLength" primitiveType="uint16"/>
+            <type name="templateId"  primitiveType="uint16"/>
+            <type name="schemaId"    primitiveType="uint16"/>
+            <type name="version"     primitiveType="uint16"/>
+        </composite>
+
+        <type name="OrderId"      primitiveType="int64"/>
+        <type name="InstrumentId" primitiveType="int32"/>
+        <type name="Price"        primitiveType="int64" description="Fixed-point, real price x 10,000 (same as Order.price)"/>
+        <type name="Quantity"     primitiveType="int64"/>
+
+        <enum name="OrderSide" encodingType="uint8">
+            <validValue name="BUY">1</validValue>
+            <validValue name="SELL">2</validValue>
+        </enum>
+
+        <enum name="ExecType" encodingType="uint8">
+            <validValue name="ACCEPTED">0</validValue>
+            <validValue name="RESTED">1</validValue>
+            <validValue name="FILLED">2</validValue>
+        </enum>
+    </types>
+
+    <!-- Field ids mirror the FIX tag numbers, so the CV's "FIX-style" stays accurate.
+         8-byte fields first, so every field is naturally aligned (offsets 0, 8, 16, 24, 28). -->
+    <sbe:message name="NewOrderSingle" id="1" semanticType="D">
+        <field name="clOrdId"      id="11" type="OrderId"/>
+        <field name="price"        id="44" type="Price"/>
+        <field name="orderQty"     id="38" type="Quantity"/>
+        <field name="instrumentId" id="55" type="InstrumentId"/>
+        <field name="side"         id="54" type="OrderSide"/>
+    </sbe:message>
+
+    <sbe:message name="ExecutionReport" id="2" semanticType="8">
+        <field name="clOrdId"   id="11"  type="OrderId"/>
+        <field name="lastPx"    id="31"  type="Price"/>
+        <field name="lastQty"   id="32"  type="Quantity"/>
+        <field name="leavesQty" id="151" type="Quantity"/>
+        <field name="execType"  id="150" type="ExecType"/>
+        <field name="side"      id="54"  type="OrderSide"/>
+    </sbe:message>
+</sbe:messageSchema>

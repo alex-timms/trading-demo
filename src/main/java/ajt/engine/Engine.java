@@ -1,8 +1,8 @@
 package ajt.engine;
 
-import java.nio.ByteBuffer;
+import org.agrona.DirectBuffer;
 
 public interface Engine {
 
-    void onNewOrder(ByteBuffer cmd);
+    void onNewOrder(DirectBuffer buffer, int offset, int length);
 }

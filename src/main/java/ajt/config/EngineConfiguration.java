@@ -7,7 +7,8 @@ import ajt.matcher.Matcher;
 import ajt.matcher.impl.PriceTimeMatcher;
 import ajt.order.Order;
 import ajt.serialization.Deserializer;
-import ajt.serialization.impl.DeserializeOrder;
+import ajt.serialization.impl.initial.CustomDeserializeOrder;
+import ajt.serialization.impl.sbe.SBEOrderDeserializer;
 import ajt.validation.Validator;
 import ajt.validation.impl.CompositeValidator;
 import ajt.validation.impl.DuplicateOrderIdValidator;
@@ -28,7 +29,7 @@ public class EngineConfiguration {
     }
 
     public static Deserializer<Order> orderDeserializer() {
-        return new DeserializeOrder();
+        return new SBEOrderDeserializer();
     }
 
     public static Validator<Order> uniqueOrderValidator() {

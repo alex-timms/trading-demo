@@ -1,4 +1,4 @@
-package ajt.bench;
+package ajt.bench.matcher;
 
 import ajt.common.enums.Side;
 import ajt.events.EventSink;

@@ -1,8 +1,9 @@
 package ajt.serialization;
 
-import java.nio.ByteBuffer;
+import org.agrona.DirectBuffer;
+
 
 public interface Deserializer<T> {
 
-    T deserialize(ByteBuffer b);
+    T deserialize(DirectBuffer buffer, int offset, int length);
 }

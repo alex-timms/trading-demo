@@ -8,7 +8,6 @@ import io.aeron.Subscription;
 import io.aeron.logbuffer.FragmentHandler;
 import org.agrona.concurrent.Agent;
 
-import java.nio.ByteBuffer;
 
 public class EngineConsumerAgent implements Agent, AutoCloseable {
 
@@ -20,13 +19,7 @@ public class EngineConsumerAgent implements Agent, AutoCloseable {
     public EngineConsumerAgent(Aeron aeron, Engine engine) {
         this.aeron = aeron;
         this.engine = engine;
-        this.handler = (buffer, offset, length, header) -> {
-            System.out.println("Received message");
-            byte[] payload = new byte[length];
-            buffer.getBytes(offset, payload);
-            ByteBuffer cmd = ByteBuffer.wrap(payload);
-            this.engine.onNewOrder(cmd);
-        };
+        this.handler = (buffer, offset, length, header) -> this.engine.onNewOrder(buffer, offset, length);
     }
 
     @Override
