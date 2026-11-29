@@ -6,8 +6,11 @@ import ajt.aeron.infrastructure.AeronFactory;
 import ajt.aeron.infrastructure.AeronPayloadPublisher;
 import ajt.app.EngineFactory;
 import ajt.common.constants.AERON;
+import ajt.common.enums.Side;
 import ajt.config.AeronConfiguration;
 import ajt.engine.Engine;
+import ajt.order.Order;
+import ajt.serialization.SBESerializer;
 import io.aeron.Publication;
 import org.agrona.CloseHelper;
 import org.agrona.concurrent.AgentRunner;
@@ -21,6 +24,7 @@ public class Main {
         // Setup Messaging Infrastructure
         final AeronFactory.AeronRuntime runtime = AeronFactory.startRuntime();
         final IdleStrategy agentIdleStrat = AeronConfiguration.idleStrategy();
+        final SBESerializer<Order> serializer = AeronConfiguration.orderSBESerializer();
         final IdleStrategy pubIdleStrat = AeronConfiguration.idleStrategy();
         // Trading App listening on incoming orders channel
         final EngineConsumerAgent consumer = new EngineConsumerAgent(runtime.client(), engine);
@@ -32,9 +36,9 @@ public class Main {
             publication = AeronEndpoints.addPublication(runtime.client(), AERON.STREAMS.INCOMING_ORDERS);
             AgentRunner.startOnThread(engineRunner);
 
-            AeronPayloadPublisher orderPublisher = new AeronPayloadPublisher(publication, pubIdleStrat);
+            AeronPayloadPublisher orderPublisher = new AeronPayloadPublisher(publication, pubIdleStrat, serializer);
             orderPublisher.waitUntilConnected();
-            orderPublisher.publishString("8=FIX.4.4|35=D|11=1|55=EUR/USD|54=1|38=150000|40=2|44=1.0853|");
+            orderPublisher.publishOrder(new Order(1, 1, Side.BUY, 150_000, 10853L));
 
             Thread.sleep(200);
         } catch (InterruptedException e) {

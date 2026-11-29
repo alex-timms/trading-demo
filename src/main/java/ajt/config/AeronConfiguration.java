@@ -1,5 +1,8 @@
 package ajt.config;
 
+import ajt.order.Order;
+import ajt.serialization.SBESerializer;
+import ajt.serialization.impl.sbe.SBEOrderSerializer;
 import io.aeron.Aeron;
 import io.aeron.driver.MediaDriver;
 import org.agrona.concurrent.IdleStrategy;
@@ -20,5 +23,9 @@ public class AeronConfiguration {
 
     public static IdleStrategy idleStrategy() {
         return new SleepingIdleStrategy();
+    }
+
+    public static SBESerializer<Order> orderSBESerializer() {
+        return new SBEOrderSerializer();
     }
 }
