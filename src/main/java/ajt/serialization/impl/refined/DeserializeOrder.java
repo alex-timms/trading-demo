@@ -7,6 +7,11 @@ import ajt.order.Order;
 import ajt.serialization.Deserializer;
 import org.agrona.DirectBuffer;
 
+/*
+Replaced by SBEOrderDeserializer. Kept for benchmarking tests for performance analysis.
+Would be removed in production system.
+ */
+@Deprecated
 public class DeserializeOrder implements Deserializer<Order> {
     private DirectBuffer buffer;
     private int pos;

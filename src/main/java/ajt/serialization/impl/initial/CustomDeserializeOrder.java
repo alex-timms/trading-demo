@@ -10,6 +10,10 @@ import org.agrona.DirectBuffer;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 
+/*
+Replaced by SerializeOrder. Kept for benchmarking tests for performance analysis.
+Would be removed in production system.
+ */
 @Deprecated
 public class CustomDeserializeOrder implements Deserializer<Order> {
 
