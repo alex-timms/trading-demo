@@ -14,8 +14,8 @@ trading-demo/
     events/         log trade events
     matcher/        price time matcher
     order/          order, order book definition
-    serialization/  convert byteBuffer ◄─► order
-    validation/     validate trade volume risk
+    serialization/  convert unsafe buffer ◄─► order
+    validation/     validate trade volume risk, order validity and deduplication
 ```
 
 ## Project Flow Diagram
@@ -27,7 +27,7 @@ Aeron "orders" -> MatchingEngine -> Deserialize -> Validate Order & Risk -> Matc
 
 ## Key Features
 1. Send orders to the matching engine via Aeron.
-2. Deserialize and validate incoming orders in FIX format.
+2. Deserialize and validate incoming orders in FIX format via SBE.
 3. Match orders based on price-time priority.
 4. Emit trade events through an event sink (currently logged to console).
 
@@ -57,7 +57,13 @@ instead of assuming it helps.
   made no measurable difference to speed or allocation.
 - **Details:** how the benchmark works, how to run it, what each metric means and its target, and the
   full before/after results log are in
-  [`src/test/java/ajt/bench/README.md`](src/test/java/ajt/bench/README.md).
+  [`src/test/java/ajt/bench/matcher/README.md`](src/test/java/ajt/bench/matcher/README.md).
+- - **What is measured:** `deserialization.deserialize` with an incoming DirectBuffer consumed from an Aeron stream.
+- **Status:** a baseline is recorded. The first change tried made some improvement due to the reduced allocation,
+  and then further optimized through migrating to using SBE.
+- **Details:** how the benchmark works, how to run it, what each metric means and its target, and the
+  full before/after results log are in
+  [`src/test/java/ajt/bench/deserializer/README.md`](src/test/java/ajt/bench/deserializer/README.md).
 
 New to JMH? It handles JIT warm-up, repeated runs in separate JVMs and allocation profiling, which
 hand-written timing loops usually get wrong. The [official JMH page](https://openjdk.org/projects/code-tools/jmh)
