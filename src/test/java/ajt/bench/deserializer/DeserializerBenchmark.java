@@ -1,10 +1,13 @@
 package ajt.bench.deserializer;
 
+import ajt.common.enums.Side;
 import ajt.order.Order;
 import ajt.serialization.Deserializer;
+import ajt.serialization.SBESerializer;
 import ajt.serialization.impl.initial.CustomDeserializeOrder;
 import ajt.serialization.impl.refined.DeserializeOrder;
 import ajt.serialization.impl.sbe.SBEOrderDeserializer;
+import ajt.serialization.impl.sbe.SBEOrderSerializer;
 import org.agrona.concurrent.UnsafeBuffer;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
@@ -40,8 +43,11 @@ public class DeserializerBenchmark {
     private final Deserializer<Order> initialDeserializer = new CustomDeserializeOrder();
     private final Deserializer<Order> optimizedDeserializer = new DeserializeOrder();
     private final Deserializer<Order> sbeDeserializer = new SBEOrderDeserializer();
+    private final SBESerializer<Order> sbeSerializer = new SBEOrderSerializer();
     private UnsafeBuffer aeronBuffer;
+    private UnsafeBuffer sbeBuffer;
 
+    private static final Order order = new Order(1L, 1, Side.BUY, 10853L, 150_0000L);
     private static final byte[] FIX_ORDER =
             "8=FIX.4.4|35=D|11=1|55=EUR/USD|54=1|38=150000|40=2|44=1.0853|".getBytes(StandardCharsets.US_ASCII);
     private static final int OFFSET = 64;   // fragments don't start at 0 in a term buffer
@@ -50,7 +56,10 @@ public class DeserializerBenchmark {
     @Setup(Level.Trial)
     public void setUp() {
         aeronBuffer = new UnsafeBuffer(ByteBuffer.allocateDirect(256));
+        sbeBuffer = new UnsafeBuffer(ByteBuffer.allocateDirect(128));
         aeronBuffer.putBytes(OFFSET, FIX_ORDER);
+        sbeSerializer.serialize(order, sbeBuffer, OFFSET);
+
     }
 
     /** Today's full per-message path: copy & wrap to ByteBuffer, decode with boxing. */
@@ -68,7 +77,7 @@ public class DeserializerBenchmark {
     /** Today's full per-message path: parse and decode without allocation or copy. */
     @Benchmark
     public Order deserializer_sbe() {
-        return sbeDeserializer.deserialize(aeronBuffer, OFFSET, FIX_ORDER.length);
+        return sbeDeserializer.deserialize(sbeBuffer, OFFSET, 37);
     }
 
 }
