@@ -89,7 +89,7 @@ fixed-layout binary.
 ## Performance
 
 All figures from JMH (5 × 2 s warm-up, 8 × 2 s measurement, 2 forks, `-prof gc`) on JDK 25.0.4,
-[machine, e.g. MacBook Pro M2]. Full method, settings and results log:
+Apple M2 Pro, 16 GB. Full method, settings and results log:
 [`src/test/java/ajt/bench/README.md`](src/test/java/ajt/bench/README.md).
 
 ### Deserialisation: Aeron buffer → `Order`
